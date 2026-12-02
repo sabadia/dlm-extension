@@ -3,7 +3,16 @@
 DLM for the browser needs the **DLM app** on the same computer (or a DLM server you reach by address and token). Install
 the app first and open it once: [dlm-app releases](https://github.com/sabadia/dlm-app/releases/latest).
 
-Download the files for your browser from the [latest release](https://github.com/sabadia/dlm-extension/releases/latest)
+**Shortcut:** the installer from [dlm-server](https://github.com/sabadia/dlm-server/blob/main/docs/INSTALL.md) downloads
+the right file, checks it, puts it in place, registers the browser helper and prints the steps that are still manual
+(for Chromium browsers: Developer mode, **Load unpacked**):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sabadia/dlm-server/main/scripts/install.sh | sh -s -- install extension --browser firefox   # or chrome, edge, brave, safari
+irm https://raw.githubusercontent.com/sabadia/dlm-server/main/scripts/install.ps1 | iex                                                  # Windows: choose "extension"
+```
+
+To do it by hand instead, download the files for your browser from the [latest release](https://github.com/sabadia/dlm-extension/releases/latest)
 and check them against `SHA256SUMS` (`sha256sum -c SHA256SUMS`, or `shasum -a 256 -c SHA256SUMS` on macOS).
 
 | Browser                             | File                                  | Section                                 |

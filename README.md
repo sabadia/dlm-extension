@@ -45,7 +45,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 
-See the [install guide](docs/install.md).
+See the [install guide](docs/install.md); it also shows the one-command installer
+(`install.sh` / `install.ps1` from [dlm-server](https://github.com/sabadia/dlm-server/blob/main/docs/INSTALL.md)).
 
 ## Related
 
