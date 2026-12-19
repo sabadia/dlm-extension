@@ -104,16 +104,18 @@ describe('Onboarding', () => {
     expect(calls.request).toBe(1);
   });
 
-  it('sends the test download only when connected, and reports the result', async () => {
+  it('runs the connection check only when connected, and reports the result', async () => {
     const away = await mount(fakeApi({ kinds: ['app-not-running'] }).api);
     expect(
-      [...away.querySelectorAll('button')].some((b) => b.textContent?.includes('test download')),
+      [...away.querySelectorAll('button')].some((b) =>
+        b.textContent?.includes('Check the connection'),
+      ),
     ).toBe(false);
     document.body.innerHTML = '';
     const { api, calls } = fakeApi({ kinds: ['connected'] });
     const root = await mount(api);
     const button = [...root.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('test download'),
+      b.textContent?.includes('Check the connection'),
     );
     await act(() => {
       button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -123,14 +125,14 @@ describe('Onboarding', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('DLM is ready.');
   });
 
-  it('shows why a test download failed', async () => {
+  it('shows why the connection check failed', async () => {
     const { api } = fakeApi({
       kinds: ['connected'],
       sendTest: () => Promise.resolve({ ok: false, error: 'The daemon refused it.' }),
     });
     const root = await mount(api);
     const button = [...root.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('test download'),
+      b.textContent?.includes('Check the connection'),
     );
     await act(() => {
       button?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
