@@ -1,0 +1,44 @@
+schema_version: 1
+id: 01a28bad-06ff-7f51-aef7-e763ef4d4fd3
+status: draft
+created_at: '2026-12-19T00:21:42Z'
+updated_at: '2026-12-19T00:21:42Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Make the setup's test check that the daemon accepts the extension's token, instead of a test download the daemon refuses on its own machine (issue 118)
+constraints: []
+rejected: []
+assumptions: []
+falsifier: ''
+evidence: []
+links:
+- path: docs/install.md
+  start_line: null
+  end_line: null
+- path: docs/manual-tests.md
+  start_line: null
+  end_line: null
+- path: e2e/DLM_VERSION
+  start_line: null
+  end_line: null
+- path: entrypoints/options/Onboarding.test.tsx
+  start_line: null
+  end_line: null
+- path: src/lib/downloads/service.test.ts
+  start_line: null
+  end_line: null
+- path: src/lib/downloads/service.ts
+  start_line: null
+  end_line: null
+- path: src/lib/i18n/en.ts
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

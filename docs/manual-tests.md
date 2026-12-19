@@ -29,7 +29,7 @@ supported.
 - [ ] In the DLM app, Manage, Access, Install for this browser. The browser is listed as installed.
 - [ ] Open the extension's options. "Get started" shows the first steps done as they are done.
 - [ ] Connect: a six-digit code shows in the extension and in the app; they are the same. Allow in the app. The options say
-      connected and "Send a test download" creates a task in the app.
+      connected and "Check the connection" says "DLM is ready." (it downloads nothing).
 - [ ] Deny in the app: the extension says it was refused. Cancel in the extension: the request disappears from the app.
 - [ ] Revoke the extension's token in the app: within a minute the options say the token was revoked and offer pairing again.
 - [ ] Quit the DLM app: the extension says DLM is not running (not an error page); start it again: it reconnects by itself.

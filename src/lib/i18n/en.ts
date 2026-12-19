@@ -188,8 +188,10 @@ export const en = {
   'onboarding.host': 'In the app, choose Manage, then Access, then Install for this browser.',
   'onboarding.pair': 'Connect this browser and allow it in the app.',
   'onboarding.access': 'Allow this extension to reach DLM.',
-  'onboarding.test': 'Send a test download to DLM.',
-  'onboarding.testSend': 'Send a test download',
+  'onboarding.test': 'Check that DLM accepts this browser.',
+  'onboarding.testSend': 'Check the connection',
+  'onboarding.readOnly':
+    'This token is read-only, so DLM would refuse every download. Use an admin token.',
   'onboarding.stepDone': 'Done:',
   'onboarding.stepTodo': 'To do:',
   'onboarding.appLink': 'Get the app',
