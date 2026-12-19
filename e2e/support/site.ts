@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { networkInterfaces } from 'node:os';
 
 /** The page a person is on: its title is not the name of any file on it. */
 export const PAGE_TITLE = 'Annual Report 2026 - Example Corp';
@@ -22,8 +23,24 @@ export const FILES = {
   attachment: { path: '/attach/export.bin', size: 150_000 },
 } as const;
 
+/**
+ * The address the fixture site listens on: this machine's own non-loopback IPv4 address. A daemon since 0.7.1 refuses
+ * to fetch loopback addresses for an extension token (`auth.extension_scope`), so a site on `127.0.0.1` could never be
+ * downloaded in these tests. A machine with no other address falls back to loopback, which only an older daemon accepts.
+ */
+export function fixtureHost(): string {
+  if (process.env.E2E_FIXTURE_HOST) return process.env.E2E_FIXTURE_HOST;
+  for (const list of Object.values(networkInterfaces())) {
+    for (const entry of list ?? []) {
+      if (entry.family === 'IPv4' && !entry.internal && !entry.address.startsWith('169.254.'))
+        return entry.address;
+    }
+  }
+  return '127.0.0.1';
+}
+
 export interface Site {
-  /** `http://127.0.0.1:<port>` */
+  /** `http://<this machine's address>:<port>` */
   origin: string;
   /** Requests the site has seen, by path (to prove what was and was not requested). */
   seen: string[];
@@ -183,8 +200,9 @@ export async function startSite(): Promise<Site> {
     res.writeHead(404);
     res.end('not found');
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const host = fixtureHost();
+  await new Promise<void>((resolve) => server.listen(0, host, resolve));
+  const origin = `http://${host}:${(server.address() as AddressInfo).port}`;
   return {
     origin,
     seen,

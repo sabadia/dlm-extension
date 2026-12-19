@@ -73,10 +73,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/setup-node-pnpm
+      # The Firefox suite stays on daemon v0.7.0 with a loopback fixture. Daemons since 0.7.1 refuse an extension token
+      # any loopback address, and in Firefox the extension's own requests to the machine's LAN address fail (a no-cors
+      # fetch from the extension page too), while the browser itself can load it. Tracked in #123.
       - uses: ./.github/actions/fetch-dlm
+        with:
+          version-file: e2e/DLM_VERSION_FIREFOX
       # Selenium Manager fetches Firefox and geckodriver when the runner has none that fit.
       - run: pnpm build:firefox
       - run: pnpm exec playwright test --project=firefox
+        env:
+          E2E_FIXTURE_HOST: 127.0.0.1
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
