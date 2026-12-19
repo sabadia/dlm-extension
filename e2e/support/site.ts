@@ -29,6 +29,7 @@ export const FILES = {
  * downloaded in these tests. A machine with no other address falls back to loopback, which only an older daemon accepts.
  */
 export function fixtureHost(): string {
+  if (process.env.E2E_FIXTURE_HOST) return process.env.E2E_FIXTURE_HOST;
   for (const list of Object.values(networkInterfaces())) {
     for (const entry of list ?? []) {
       if (entry.family === 'IPv4' && !entry.internal && !entry.address.startsWith('169.254.'))

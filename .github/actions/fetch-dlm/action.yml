@@ -1,13 +1,18 @@
 name: Fetch the pinned DLM daemon
-description: Downloads the DLM release named in e2e/DLM_VERSION, checks its checksum, and sets DLM to the binary
+description: Downloads the DLM release named in a version file (default e2e/DLM_VERSION), checks its checksum, and sets DLM to the binary
+inputs:
+  version-file:
+    description: The file that names the release
+    default: e2e/DLM_VERSION
 runs:
   using: composite
   steps:
     - shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        VERSION_FILE: ${{ inputs.version-file }}
       run: |
-        tag="$(cat e2e/DLM_VERSION)"
+        tag="$(cat "$VERSION_FILE")"
         version="${tag#v}"
         dir="$RUNNER_TEMP/dlm"
         mkdir -p "$dir"
