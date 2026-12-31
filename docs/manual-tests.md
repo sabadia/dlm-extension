@@ -57,6 +57,7 @@ supported.
       to a file is listed once with the file's size.
 - [ ] Names are the page title plus the extension; "File name" shows the file's own names; click a name to rename it.
 - [ ] Download, Download with DLM's browser, Copy link, select several and "Download N" (with a queue, with "Add paused").
+- [ ] Page menu, Choose files with DLM: on a page a plugin has a rule for, the list opens with nothing ticked and the ticked files are added; with the rule's add-all switch they are added without a choice; on any other page it says DLM found no list.
 - [ ] "Send this site's cookies to DLM": the confirmation names the site and the count; the cookies are then in the app.
 - [ ] A page with a video stream (HLS or DASH) shows a Stream row with a quality choice.
 - [ ] Alt+Shift+D opens the panel. With nothing to list the panel says so; on `chrome://` pages it says it cannot look.
