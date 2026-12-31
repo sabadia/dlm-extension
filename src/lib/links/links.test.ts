@@ -87,6 +87,8 @@ describe('LinksService', () => {
       endpoint?: (id: string) => Promise<{ baseUrl: string; token: string } | undefined>;
       settings?: Settings;
       createMany?: TaskPort['createMany'];
+      pageFiles?: TaskPort['pageFiles'];
+      createSources?: TaskPort['createSources'];
     } = {},
   ) {
     const created: { url: string; queueId?: string; paused?: boolean }[] = [];
@@ -111,6 +113,8 @@ describe('LinksService', () => {
           created.push(...items);
           return Promise.resolve(items.map(() => ({ ok: true })));
         }),
+      ...(over.pageFiles ? { pageFiles: over.pageFiles } : {}),
+      ...(over.createSources ? { createSources: over.createSources } : {}),
       addTorrent: (bytes, query) => {
         torrents.push({ bytes: bytes.byteLength, ...(query.name ? { name: query.name } : {}) });
         return Promise.resolve({ id: 'tor' });
@@ -173,6 +177,46 @@ describe('LinksService', () => {
       tabTitle: 'Annual Report',
     });
     expect(created.at(-1)).not.toHaveProperty('name');
+  });
+
+  describe('the files of a page', () => {
+    const file = (n: number) => ({
+      name: `${n}.mp4`,
+      url: `https://cdn.test/${n}.mp4`,
+      source: { currentUrl: `https://cdn.test/${n}.mp4`, pageUrl: 'https://s.test/p' },
+    });
+    const withPage = (addAll: boolean) => {
+      const sent: unknown[] = [];
+      const { service } = harness({
+        pageFiles: () => Promise.resolve({ links: [file(1), file(2)], addAll }),
+        createSources: (items) => {
+          sent.push(...items);
+          return Promise.resolve(items.map(() => ({ ok: true })));
+        },
+      });
+      return { service, sent };
+    };
+
+    it('lists them without adding anything', async () => {
+      const { service, sent } = withPage(false);
+      const found = await service.pageFiles('https://s.test/p');
+      expect(found.files.map((f) => f.name)).toEqual(['1.mp4', '2.mp4']);
+      expect(sent).toEqual([]);
+    });
+
+    it('adds every file when the rule says so', async () => {
+      const { service, sent } = withPage(true);
+      const found = await service.pageFiles('https://s.test/p');
+      expect(found.sent).toEqual({ ok: 2, failed: 0 });
+      expect(sent).toHaveLength(2);
+    });
+
+    it('sends only the chosen ones, with the sources DLM gave', async () => {
+      const { service, sent } = withPage(false);
+      const result = await service.sendPageFiles('https://s.test/p', [file(2).url]);
+      expect(result).toEqual({ ok: 1, failed: 0 });
+      expect(sent).toMatchObject([{ name: '2.mp4', source: file(2).source }]);
+    });
   });
 
   it('sends the links of the all-links page in one batch, and counts the ones DLM refused', async () => {

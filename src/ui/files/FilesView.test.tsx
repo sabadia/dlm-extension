@@ -38,6 +38,7 @@ function fakeApi(items: TabView['items'], sizes: Record<string, number | undefin
     saveFiles: async () => defaultSettings(),
     connection: async () => ({ kind: 'connected', text: 'Connected' }),
     queues: async () => [],
+    chooseFiles: () => undefined,
     download: async (request) => {
       downloads.push(request);
       return { ok: true };

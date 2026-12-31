@@ -92,6 +92,12 @@ export const browserFilesApi: FilesApi = {
   openSettings() {
     void browser.runtime.openOptionsPage();
   },
+  chooseFiles(url) {
+    if (webPage(url))
+      void browser.tabs.create({
+        url: browser.runtime.getURL(`/links.html?page=${encodeURIComponent(url)}`),
+      });
+  },
   openPage(url) {
     if (webPage(url)) void browser.tabs.create({ url });
   },

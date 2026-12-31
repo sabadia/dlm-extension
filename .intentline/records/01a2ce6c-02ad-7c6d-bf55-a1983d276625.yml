@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2ce6c-02ad-7c6d-bf55-a1983d276625
+status: draft
+created_at: '2026-12-31T23:25:14Z'
+updated_at: '2026-12-31T23:25:14Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: agent
+  name: null
+  tool: claude-code
+goal: Test the extension against the daemon that lists a page's files
+constraints: []
+rejected: []
+assumptions: []
+falsifier: ''
+evidence: []
+links:
+- path: e2e/DLM_VERSION
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

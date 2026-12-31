@@ -4,7 +4,7 @@ import { ApiError, NetworkError, problemFrom } from './errors';
 import type { components, operations } from './schema';
 import { readSse, type SseEvent } from './sse';
 
-type Schemas = components['schemas'];
+export type Schemas = components['schemas'];
 
 export type Health = Schemas['HealthOutputBody'];
 export type WhoAmI = Schemas['WhoAmI'];

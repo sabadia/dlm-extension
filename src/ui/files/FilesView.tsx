@@ -208,6 +208,14 @@ export function FilesView({ api }: { api: FilesApi }) {
               onSelect: () => void askCookies(),
             },
             {
+              label: t('files.pageChoose'),
+              icon: 'browser',
+              disabled: unsupported || !connected,
+              onSelect: () => {
+                if (tab) api.chooseFiles(tab.url);
+              },
+            },
+            {
               label: t('files.pageBrowser'),
               icon: 'browser',
               disabled: unsupported || !connected || busy,
