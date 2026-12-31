@@ -45,5 +45,7 @@ export interface FilesApi {
   openSetup(): void;
   openSettings(): void;
   openPage(url: string): void;
+  /** Opens the page where the files a plugin finds on `url` are chosen. */
+  chooseFiles(url: string): void;
   copy(text: string): Promise<void>;
 }

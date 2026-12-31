@@ -1,3 +1,4 @@
+import type { PageFilesResult } from '../links/service';
 import type { ConnectionState } from '../connection/state';
 import type { PairingView } from '../pairing/service';
 import type { AskChoice, AskPurpose } from '../intercept/service';
@@ -60,6 +61,13 @@ export interface MessageMap {
   'links.add': { request: { url: string; alt?: boolean; shift?: boolean }; response: boolean };
   /** The addresses the person picked on the links page. */
   'links.send': { request: { urls: string[] }; response: { ok: number; failed: number } };
+  /** The files a plugin finds on a page; adds them all when its rule says so. */
+  'links.page': { request: { url: string }; response: PageFilesResult };
+  /** The chosen files of a page, by address. */
+  'links.pageSend': {
+    request: { url: string; picked: string[] };
+    response: { ok: number; failed: number };
+  };
   /** The media list of one tab. */
   'media.list': { request: { tabId: number }; response: TabView };
   /** A content script reporting what it found on its document. */

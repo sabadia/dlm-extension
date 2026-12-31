@@ -1,5 +1,5 @@
 import { ConnectionService, type ActionApi } from '../lib/connection/service';
-import { DlmClient } from '../lib/api/client';
+import { DlmClient, type Schemas } from '../lib/api/client';
 import { t } from '../lib/i18n';
 import { DownloadsService } from '../lib/downloads/service';
 import {
@@ -151,6 +151,23 @@ export function createServices(env: Environment): Services {
         ),
       createMany: async (items) => {
         const result = await client.createTasks({ items });
+        return (result.results ?? []).map((item) => ({ ok: item.ok }));
+      },
+      pageFiles: async (url) => {
+        const result = await client.resolve({ url });
+        return {
+          links: (result.links ?? []).map((link) => ({
+            name: link.name ?? link.source.currentUrl,
+            url: link.source.currentUrl,
+            source: { ...link.source },
+          })),
+          addAll: result.addAll === true,
+        };
+      },
+      createSources: async (items) => {
+        const result = await client.createTasks({
+          items: items as unknown as Schemas['CreateTaskBody'][],
+        });
         return (result.results ?? []).map((item) => ({ ok: item.ok }));
       },
       addTorrent: (bytes, query) => client.addTorrentFile(bytes, query),

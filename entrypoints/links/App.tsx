@@ -8,10 +8,15 @@ const PROBE_LIMIT = 8;
 /** The preview of links on a page. Filtering is pure; sending is the callback. */
 export function App({
   links: found,
+  notice,
+  startEmpty = false,
   onSend,
   onProbe,
 }: {
   links: readonly PageLink[];
+  /** Said instead of the list: why there is nothing to choose, or that everything was sent. */
+  notice?: string | undefined;
+  startEmpty?: boolean;
   onSend: (urls: string[]) => Promise<{ ok: number; failed: number }>;
   /** Asks DLM for the size of some addresses. */
   onProbe: (urls: string[]) => Promise<{ url: string; size?: number }[]>;
@@ -27,7 +32,7 @@ export function App({
   const [pattern, setPattern] = useState('');
   const [minSize, setMinSize] = useState('0');
   const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(links.map((link) => link.url)),
+    () => new Set(startEmpty ? [] : links.map((link) => link.url)),
   );
   const [result, setResult] = useState('');
   const size = Number(minSize);
@@ -40,6 +45,14 @@ export function App({
     minSizeBytes: Number.isFinite(size) && size > 0 ? size : 0,
   });
   const badPattern = patternRejected(pattern);
+  if (notice !== undefined) {
+    return (
+      <main>
+        <h1>{t('links.title')}</h1>
+        <p role="status">{notice}</p>
+      </main>
+    );
+  }
   const toggle = (url: string) => {
     const next = new Set(picked);
     if (next.has(url)) next.delete(url);

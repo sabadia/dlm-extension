@@ -50,10 +50,35 @@ export interface TaskPort {
   createMany(
     items: { url: string; queueId?: string; paused?: boolean }[],
   ): Promise<{ ok: boolean }[]>;
+  /** The files a plugin finds on a page; none when the address is one download. */
+  pageFiles?(url: string): Promise<{ links: PageFile[]; addAll: boolean }>;
+  createSources?(items: SourceTask[]): Promise<{ ok: boolean }[]>;
   addTorrent(
     bytes: Uint8Array,
     query: { name?: string; paused?: boolean; allowDuplicate?: boolean },
   ): Promise<unknown>;
+}
+
+/** A file a plugin found on a page. `source` is sent back to DLM as it is. */
+export interface PageFile {
+  name: string;
+  url: string;
+  source: Record<string, unknown>;
+}
+
+export interface SourceTask {
+  source: Record<string, unknown>;
+  name?: string;
+  queueId?: string;
+  paused?: boolean;
+}
+
+export interface PageFilesResult {
+  /** The files to choose from. */
+  files: { name: string; url: string }[];
+  /** Set when the plugin wanted every file and they were sent without asking. */
+  sent?: { ok: number; failed: number };
+  error?: string;
 }
 
 /** Reads a cookie-gated torrent the daemon could not fetch itself. */
@@ -200,6 +225,82 @@ export class LinksService {
       } catch (error) {
         this.deps.log.warn('links', 'batch failed', { error });
         failed += group.length;
+      }
+    }
+    return { ok, failed };
+  }
+
+  /**
+   * Looks a page up through DLM's plugins. A page with several files is answered with the list, or, when the plugin's
+   * rule says to take everything, is added at once.
+   */
+  async pageFiles(url: string): Promise<PageFilesResult> {
+    try {
+      const tasks = await this.client(url);
+      if (!tasks?.pageFiles) return { files: [], error: t('links.offline') };
+      const found = await tasks.pageFiles(url);
+      if (found.links.length === 0) return { files: [], error: t('links.noPageFiles') };
+      const files = found.links.map((link) => ({ name: link.name, url: link.url }));
+      if (!found.addAll) return { files };
+      return { files, sent: await this.create(url, tasks, found.links) };
+    } catch (error) {
+      this.deps.log.warn('links', 'a page could not be looked up', {
+        error,
+        url: redactUrl(url),
+      });
+      return { files: [], error: failureReason(error) };
+    }
+  }
+
+  /**
+   * Sends the chosen files of a page. The page is looked up again: what was shown may be minutes old, and the sources
+   * of a plugin are never taken from a page of the extension.
+   */
+  async sendPageFiles(
+    url: string,
+    picked: readonly string[],
+  ): Promise<{ ok: number; failed: number }> {
+    try {
+      const tasks = await this.client(url);
+      if (!tasks?.pageFiles) return { ok: 0, failed: picked.length };
+      const wanted = new Set(picked);
+      const links = (await tasks.pageFiles(url)).links.filter((link) => wanted.has(link.url));
+      const sent = await this.create(url, tasks, links);
+      return { ok: sent.ok, failed: picked.length - sent.ok };
+    } catch (error) {
+      this.deps.log.warn('links', 'the files of a page were not sent', { error });
+      return { ok: 0, failed: picked.length };
+    }
+  }
+
+  private async create(
+    pageUrl: string,
+    tasks: TaskPort,
+    links: readonly PageFile[],
+  ): Promise<{ ok: number; failed: number }> {
+    if (!tasks.createSources) return { ok: 0, failed: links.length };
+    const settings = await this.deps.settings.get();
+    const queueId = defaultQueueFor(settings, targetFor(settings, pageUrl));
+    const paused = await this.paused.get();
+    let ok = 0;
+    let failed = 0;
+    for (const batch of chunk(links)) {
+      try {
+        const results = await tasks.createSources(
+          batch.map((link) => ({
+            source: link.source,
+            name: link.name,
+            paused,
+            ...(queueId ? { queueId } : {}),
+          })),
+        );
+        for (const result of results) {
+          if (result.ok) ok += 1;
+          else failed += 1;
+        }
+      } catch (error) {
+        this.deps.log.warn('links', 'batch failed', { error });
+        failed += batch.length;
       }
     }
     return { ok, failed };

@@ -203,6 +203,23 @@ export function createHandlers(services: Services): Handlers {
         return (await services.links?.sendMany(urls)) ?? { ok: 0, failed: urls.length };
       },
     },
+    'links.page': {
+      handle: (input) =>
+        typeof input?.url === 'string' && input.url.length < MAX_URL && /^https?:/i.test(input.url)
+          ? (services.links?.pageFiles(input.url) ??
+            Promise.resolve({ files: [], error: t('links.offline') }))
+          : Promise.resolve({ files: [], error: t('links.noPageFiles') }),
+    },
+    'links.pageSend': {
+      handle: async (input) => {
+        const picked = Array.isArray(input?.picked)
+          ? input.picked.filter((url): url is string => typeof url === 'string').slice(0, MAX_SEND)
+          : [];
+        const none = { ok: 0, failed: picked.length };
+        if (typeof input?.url !== 'string' || !/^https?:/i.test(input.url)) return none;
+        return (await services.links?.sendPageFiles(input.url, picked)) ?? none;
+      },
+    },
     'media.list': {
       handle: ({ tabId }) =>
         services.media?.forTab(tabId) ??
